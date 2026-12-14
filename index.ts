@@ -5,6 +5,7 @@ import fs, {
     copyFileSync,
     readdirSync,
     statSync,
+    lstatSync,
     rmdirSync,
     unlinkSync,
     mkdirSync,
@@ -30,7 +31,9 @@ export function deleteFoldersRecursive(
                 continue;
             }
 
-            const stat = statSync(curPath);
+            // lstat: a symbolic link or junction (e.g. from `npm link`) is removed itself.
+            // Its target is not entered, so nothing outside `path` is deleted.
+            const stat = lstatSync(curPath);
             if (stat.isDirectory()) {
                 deleteFoldersRecursive(curPath);
                 try {
@@ -62,9 +65,9 @@ export function copyFolderRecursiveSync(
 ): void {
     const stats = existsSync(src) ? statSync(src) : null;
     if (stats?.isDirectory()) {
-        !fs.existsSync(dest) && fs.mkdirSync(dest);
+        !fs.existsSync(dest) && fs.mkdirSync(dest, { recursive: true });
         fs.readdirSync(src).forEach(childItemName => {
-            copyFolderRecursiveSync(join(src, childItemName), join(dest, childItemName));
+            copyFolderRecursiveSync(join(src, childItemName), join(dest, childItemName), exclude);
         });
     } else if (!exclude || !exclude.find(ext => src.endsWith(ext))) {
         copyFileSync(src, dest);
@@ -91,7 +94,8 @@ export function readDirRecursive(path: string, _list?: string[]): string[] {
 
 // Collect files by mask (sync function)
 export function collectFiles(patterns: string[] | string): { name: string; base: string }[] {
-    const _patterns = typeof patterns === 'string' ? [patterns] : patterns;
+    // Copy the list: the patterns are normalized below, and the array of the caller must stay unchanged
+    const _patterns = typeof patterns === 'string' ? [patterns] : [...patterns];
     const result = [];
     for (let i = 0; i < _patterns.length; i++) {
         let add = true;
@@ -322,13 +326,19 @@ export function buildReact(
             rootDir = rootDir.substring(0, options.rootDir.length - 1);
         }
         const version = JSON.parse(readFileSync(`${rootDir}/package.json`).toString('utf8')).version;
-        const data = JSON.parse(readFileSync(`${src}/package.json`).toString('utf8'));
+        const text = readFileSync(`${src}/package.json`).toString('utf8');
+        const data = JSON.parse(text);
 
         if (data.version !== version) {
             console.log(`[${new Date().toISOString()}] updated version in "${src}/package.json to "${version}"`);
             data.version = version;
 
-            writeFileSync(`${src}/package.json`, JSON.stringify(data, null, 4));
+            // Keep the indentation (e.g. 2 spaces as written by npm) and the final new line of the file
+            const indent = text.match(/^[ \t]+(?=")/m)?.[0] || 4;
+            writeFileSync(
+                `${src}/package.json`,
+                `${JSON.stringify(data, null, indent)}${text.endsWith('\n') ? '\n' : ''}`,
+            );
         }
     }
     const runReact = (): Promise<void> =>
@@ -389,7 +399,8 @@ export function buildReact(
                 let child: ChildProcess;
                 if (options?.ramSize || options?.exec || options?.craco) {
                     delete cpOptions.stdio;
-                    const cmd = 'node';
+                    // The same Node.js binary that runs this script, also if `node` is not in the PATH
+                    const cmd = process.execPath;
                     const args = [
                         options.ramSize ? `--max-old-space-size=${options.ramSize}` : '',
                         script,

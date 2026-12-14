@@ -208,13 +208,13 @@ Usage:
 You can convert the old i18n structure i18n/lang/translations.json to the new structure i18n/lang.json with the following command:
 
 ```shell
-node node_modules/@iobroker/build-tools/convertI18n.js
+node node_modules/@iobroker/build-tools/build/i18nConvert.js
 ```
 
 Optionally, you can specify the path to the i18n folder:
 
 ```shell
-node node_modules/@iobroker/build-tools/convertI18n.js path/to/i18n
+node node_modules/@iobroker/build-tools/build/i18nConvert.js path/to/i18n
 ```
 
 <!--
@@ -223,6 +223,17 @@ node node_modules/@iobroker/build-tools/convertI18n.js path/to/i18n
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+
+- (BREAKING) Node.js 22 or newer is required. CI tests Node.js 22 and 24 on Linux and Windows
+- Updated `glob` to 15. This removes the `npm audit` warnings for `glob`, `minimatch` and `brace-expansion`
+- `deleteFoldersRecursive` removes symbolic links and junctions instead of deleting the files of their targets
+- `copyFolderRecursiveSync` applies the exclusions in sub folders too
+- `collectFiles` and `copyFiles` no longer change the array of patterns given by the caller
+- `buildReact` keeps the indentation and the final new line of `package.json` when it updates the version
+- `buildReact` with `exec`, `ramSize` or `craco` runs the build with the same Node.js binary (`process.execPath`)
+- Corrected the path of the i18n converter in the README
+
 ### 3.0.3 (2026-09-04)
 
 - (@GermanBluefox) Small change in the buildReact function to support vite build
