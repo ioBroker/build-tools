@@ -1,6 +1,6 @@
 {
   "name": "@iobroker/build-tools",
-  "version": "3.0.3",
+  "version": "4.0.0",
   "description": "Replacement for gulp",
   "author": {
     "name": "Denis Haev",

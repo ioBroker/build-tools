@@ -223,7 +223,7 @@ node node_modules/@iobroker/build-tools/build/i18nConvert.js path/to/i18n
 -->
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 4.0.0 (2026-12-14)
 
 - (BREAKING) Node.js 22 or newer is required. CI tests Node.js 22 and 24 on Linux and Windows
 - Updated `glob` to 15. This removes the `npm audit` warnings for `glob`, `minimatch` and `brace-expansion`
