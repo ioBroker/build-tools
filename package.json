@@ -17,7 +17,7 @@
     "url": "https://github.com/ioBroker/build-tools"
   },
   "dependencies": {
-    "glob": "^15.0.3"
+    "glob": "^15.0.18"
   },
   "devDependencies": {
     "@alcalzone/release-script": "^5.2.1",
